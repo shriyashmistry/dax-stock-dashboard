@@ -2,7 +2,9 @@
 
 A Python tool that downloads DAX stock prices, analyzes returns and risk, and visualizes the results.
 
-> 🚧 **Work in progress.** Version 1.0 (terminal program with charts) is in development.
+>  **Work in progress.** Version 1.0 (terminal program with charts) is in development.
+> 
+> **Purpose** is to learn and develop skills around data engineering and financial analysis in Python
 
 ## Planned features (v1.0)
 
@@ -29,6 +31,7 @@ dax-stock-dashboard/
 
 ## Getting started
 
+Tested with Python 3.14.5
 ```bash
 git clone https://github.com/shriyashmistry/dax-stock-dashboard.git
 cd dax-stock-dashboard
@@ -42,11 +45,19 @@ python main.py
 
 Python · pandas · NumPy · matplotlib · yfinance
 
+## What I learned
+
+- **Adjusted vs raw prices**: Raw closing prices drop on dividend and split dates even though investors lose nothing. I use adjusted close so that returns reflect what an investor actually earned.
+
+- **Bad tickers**: In case of bad tickers yfinance doesn't raise an Error; it returns empty columns. I detect empty columns and then in case all tickers fail, a ValueError is raised along with the warning. Or else the failed tickers are dropped and the result is NOT cached along with a warning.
+
+- **Caches can go stale**: I observed that cached prices differ slightly from fresh prices. Yahoo recalculates adjusted prices over time, so a saved copy slowly drifts from the source. A cache trades freshness for speed. In production, one must introduce an expiry to the cached data.
+
 ## Roadmap
 
 - [x] Project setup
 - [x] Data exploration (yfinance data format, adjusted prices, missing values)
-- [ ] Data loader with CSV caching
+- [x] Data loader with CSV caching
 - [ ] Analysis functions
 - [ ] Charts and summary output → **v1.0**
 - [ ] Correlation heatmap, Sharpe ratio, SQLite storage, REST API (FastAPI), pytest tests → **v1.1**
