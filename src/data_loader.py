@@ -1,10 +1,26 @@
 import pandas as pd
 import yfinance as yf
+from pathlib import Path
+
+DATA_DIR = Path(__file__).parent.parent / "data"
+
+def _cache_path(tickers, start, end):
+    """Creates cache path for downloaded data
+    :param tickers: List of tickers to download
+    :param start: start date in timestamps
+    :param end: end date in timestamps
+    :return: cache path to the CSV file in data folder
+    """
+    tickers_sorted = sorted(tickers)
+    path = "_".join(tickers_sorted)
+    path = f"{path}_{start.strftime('%Y-%m-%d')}_{end.strftime('%Y-%m-%d')}.csv"
+    file = DATA_DIR / path
+    return file
 
 
 def get_prices(tickers, start, end):
-    """Downloads data from Yahoo Finance and returns it in a pandas dataframe
-       for the give time period.
+    """Downloads data from Yahoo Finance and returns it in a pandas dataframe with adjusted closing prices
+       for the given time period.
 
     :param tickers: List of tickers to download
     :param start: start date in YYYY-MM-DD format
@@ -14,4 +30,14 @@ def get_prices(tickers, start, end):
     start = pd.to_datetime(start)
     end = pd.to_datetime(end)
 
-    return yf.download(tickers=tickers, start=start, end=end, auto_adjust=True)['Close']
+    file = _cache_path(tickers, start, end)
+    if not file.is_file():
+        print(f"Downloading data from Yahoo Finance to {file}")
+        downloaded_data = yf.download(tickers=tickers, start=start, end=end, auto_adjust=True)
+        data_closed = downloaded_data['Close']
+        DATA_DIR.mkdir(exist_ok=True)
+        data_closed.to_csv(file)
+    else:
+        print(f"File {file} already exists in cache. Loading...")
+        data_closed = pd.read_csv(file, index_col=0, parse_dates=True)
+    return data_closed
